@@ -136,6 +136,22 @@ h2{font-family:var(--script);font-weight:400;font-size:clamp(2.8rem,6vw,4.4rem);
 .reel-progress.off{display:none}
 .reel-progress{position:absolute;bottom:40px;left:50%;width:160px;height:1px;margin-left:-80px;background:rgba(200,172,134,.3)}
 .reel-progress i{position:absolute;inset:0;background:var(--tan);transform-origin:left;transform:scaleX(0)}
+/* phones & tablets: a plain swipe carousel instead of the scroll-driven strip */
+.reel-dots{display:none}
+.reel.swipe{height:auto!important;--fh:min(100vw,60vh,620px)}
+.reel.swipe .reel-pin{position:relative;height:auto;display:block;padding:72px 0 56px}
+.reel.swipe .reel-label{position:static;margin-bottom:6px}
+.reel.swipe .reel-track{transform:none!important;margin:0;width:100%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:34px calc(50% - var(--fh)*.375)}
+.reel.swipe .reel-track::-webkit-scrollbar{display:none}
+.reel.swipe .frame{height:var(--fh);scroll-snap-align:center}
+.reel.swipe .reel-progress{display:none}
+.reel.swipe .reel-dots{display:flex;justify-content:center;align-items:center;gap:4px}
+.reel-dots button{width:26px;height:26px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.reel-dots button::after{content:"";width:7px;height:7px;border-radius:50%;background:rgba(200,172,134,.38);transition:background .25s,transform .25s}
+.reel-dots button[aria-current=true]::after{background:var(--tan);transform:scale(1.25)}
+.reel-hint{display:none;text-align:center;color:var(--tan);font-size:.58rem;letter-spacing:.24em;margin-top:8px;transition:opacity .5s}
+.reel.swipe .reel-hint{display:block}
+.reel-hint.gone{opacity:0}
 
 /* ---------- Weekend trail ---------- */
 .trail{position:relative;max-width:980px;margin:60px auto 0;padding:0 28px;z-index:2}
@@ -427,6 +443,8 @@ footer .caps{color:var(--logo);font-weight:600}
         <figure class="frame"><img loading="eager" decoding="async" alt="Thomas lifting Ella Grace by the lake among the fall aspens" src="assets/images/engagement-2.jpg" style="object-position:24% 50%"></figure>
       </div>
       <div class="reel-progress"><i id="reelbar"></i></div>
+      <div class="reel-dots" id="reeldots" aria-label="Choose a photo"></div>
+      <div class="reel-hint caps" id="reelhint" aria-hidden="true">Swipe for more &rarr;</div>
     </div>
   </div>
 
@@ -676,8 +694,29 @@ footer .caps{color:var(--logo);font-weight:600}
   /* ---------- horizontal photo reel ---------- */
   const reel = $('#reel'), track = $('#track'), bar = $('#reelbar');
   // photos hold still when they fit on screen; otherwise they slide sideways as you scroll
+  // on phones and touch tablets the strip becomes a normal swipe carousel instead
   let reelExtra = 0;
+  const swipeMQ = matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)');
+  const frames = [...track.children], dots = $('#reeldots'), hint = $('#reelhint');
+  frames.forEach((f, i) => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.setAttribute('aria-label', 'Photo ' + (i + 1) + ' of ' + frames.length);
+    b.addEventListener('click', () => track.scrollTo({ left: f.offsetLeft + f.offsetWidth / 2 - track.clientWidth / 2, behavior: reduce ? 'auto' : 'smooth' }));
+    dots.appendChild(b);
+  });
+  function reelDots() {
+    const mid = track.scrollLeft + track.clientWidth / 2;
+    let best = 0;
+    frames.forEach((f, i) => { if (Math.abs(f.offsetLeft + f.offsetWidth / 2 - mid) < Math.abs(frames[best].offsetLeft + frames[best].offsetWidth / 2 - mid)) best = i; });
+    [...dots.children].forEach((d, i) => d.setAttribute('aria-current', i === best));
+    if (track.scrollLeft > 20) hint.classList.add('gone');
+  }
+  track.addEventListener('scroll', reelDots, { passive: true });
   function sizeReel() {
+    const swipe = swipeMQ.matches;
+    reel.classList.toggle('swipe', swipe);
+    if (swipe) { reelExtra = 0; reel.style.height = ''; track.style.transform = ''; reelDots(); return; }
+    track.scrollLeft = 0;
     reelExtra = Math.max(0, track.scrollWidth - innerWidth);
     reel.style.height = (innerHeight + reelExtra) + 'px';
     bar.parentElement.classList.toggle('off', reelExtra === 0);
@@ -1198,6 +1237,7 @@ footer .caps{color:var(--logo);font-weight:600}
   function frame() { heroFrame(); reelFrame(); lineFrame(); ticking = false; }
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
   function layout() { sizeReel(); buildLine(); frame(); }
+  swipeMQ.addEventListener && swipeMQ.addEventListener('change', layout);
   let lastW = innerWidth, lastH = innerHeight;
   addEventListener('resize', () => {
     if (Math.abs(innerWidth - lastW) < 2 && Math.abs(innerHeight - lastH) < 160) { frame(); return; }
