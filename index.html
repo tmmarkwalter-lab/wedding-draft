@@ -229,7 +229,6 @@ nav.solid a{text-shadow:none}
 .btn:hover{background:var(--paper);box-shadow:0 0 0 1px var(--tan);transform:translateY(-1px)}
 .step{display:none}.step.show{display:block;animation:fade .6s ease}
 @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.preview-badge{position:absolute;top:-12px;right:18px;background:var(--tan);color:var(--choc);font-family:var(--caps);font-size:.55rem;letter-spacing:.2em;padding:4px 10px}
 .hooked{text-align:center}
 .hooked .big{font-family:var(--script);font-size:3.4rem;line-height:1.1}
 .rsvp .deadline{text-align:center;font-style:italic;color:var(--tan);margin-bottom:6px}
@@ -289,7 +288,6 @@ footer .footer-logo{width:58px;aspect-ratio:690/1106;margin:0 auto 20px;backgrou
 footer .script{font-family:var(--script);font-size:2.2rem;color:var(--logo)}
 footer .caps{color:var(--logo);font-weight:600}
 
-.draft-pill{position:fixed;left:14px;bottom:14px;z-index:60;background:var(--choc);color:var(--tan);font-family:var(--caps);font-size:.55rem;letter-spacing:.2em;padding:7px 12px;border:1px solid rgba(200,172,134,.4)}
 
 @media (prefers-reduced-motion:reduce){
   .rv{opacity:1;transform:none;transition:none}
@@ -308,7 +306,6 @@ footer .caps{color:var(--logo);font-weight:600}
   .rsvp-card{padding:30px 20px}
   .event .body{padding:22px 20px 24px}
   .event h3{font-size:2.3rem}
-  .draft-pill{left:8px;bottom:8px}
   #welcome{padding-top:190px}
   .eyebrow{gap:10px;letter-spacing:.18em}
   .eyebrow::before,.eyebrow::after{width:18px}
@@ -562,7 +559,6 @@ footer .caps{color:var(--logo);font-weight:600}
       <div class="eyebrow caps rv">Kindly reply</div>
       <h2 class="rv">Will you join us?</h2>
       <div class="rsvp-card rv">
-        <span class="preview-badge" id="rbadge">Preview · RSVPs open soon</span>
         <p class="deadline" id="rdeadline" hidden></p>
         <form id="rsvpform" novalidate onsubmit="return false">
           <div class="step show" data-step="1">
@@ -644,7 +640,6 @@ footer .caps{color:var(--logo);font-weight:600}
   </div>
 </footer>
 
-<div class="draft-pill">Draft v1</div>
 
 <script>
 (() => {
@@ -1067,7 +1062,7 @@ footer .caps{color:var(--logo);font-weight:600}
 
   /* ---------- RSVP ---------- */
   (() => {
-    const API = 'https://script.google.com/macros/s/AKfycbwjoTKsi7430aoD1K_jDUIBEf10ussbCduzm4jpwSRUkzqzMlDUw8FPzfvj2tUcoC68/exec';   // Google Apps Script web app (rsvp-backend/Code.gs). Empty = preview mode.
+    const API = 'https://script.google.com/macros/s/AKfycbwjoTKsi7430aoD1K_jDUIBEf10ussbCduzm4jpwSRUkzqzMlDUw8FPzfvj2tUcoC68/exec';   // Google Apps Script web app (rsvp-backend/Code.gs).
     const EVENTS = [
       { k: 'welcome', t: 'Welcome Party', d: 'Thursday, September 16' },
       { k: 'rehearsal', t: 'Rehearsal Dinner', d: 'Friday, September 17', invite: true },
@@ -1094,7 +1089,6 @@ footer .caps{color:var(--logo);font-weight:600}
 
     if (API) call({ action: 'status' }).then(s => {
       if (!s.ok) return;
-      if (s.open) $('#rbadge').hidden = true;
       if (s.deadline) { $('#rdeadline').textContent = 'Kindly reply by ' + s.deadline; $('#rdeadline').hidden = false; }
     }).catch(() => {});
 
