@@ -308,9 +308,14 @@ footer .caps{color:var(--logo);font-weight:600}
   .event .body{padding:22px 20px 24px}
   .event h3{font-size:2.3rem}
   #welcome{padding-top:190px}
-  .eyebrow{gap:10px;letter-spacing:.18em}
-  .eyebrow::before,.eyebrow::after{width:18px}
+  .eyebrow{gap:10px;letter-spacing:.14em;white-space:nowrap}
+  .eyebrow::before,.eyebrow::after{width:18px;flex:none}
+  /* stack the date lines instead of letting them wrap mid-phrase */
+  .title .date span,.foot-date span{display:block}
+  .title .date .sep,.foot-date .sep{display:none}
 }
+@media (max-width:360px){.eyebrow{letter-spacing:.1em}.eyebrow::before,.eyebrow::after{width:12px}}
+@media (max-width:340px){.eyebrow::before,.eyebrow::after{display:none}}
 @media (max-width:380px){nav{gap:9px}nav a{font-size:.5rem;letter-spacing:.1em}}
 </style>
 </head>
@@ -342,7 +347,7 @@ footer .caps{color:var(--logo);font-weight:600}
   <div class="title" id="title">
     <div class="pre caps">Under the Big Sky</div>
     <h1>Ella Grace<span class="and">and</span>Thomas</h1>
-    <div class="date">9 · 18 · 2027 &nbsp;—&nbsp; Whitefish, Montana</div>
+    <div class="date"><span>9 · 18 · 2027</span><span class="sep">&nbsp;—&nbsp;</span><span>Whitefish, Montana</span></div>
   </div>
   <div class="cue caps" id="cue">Scroll<span></span></div>
 </header>
@@ -609,7 +614,7 @@ footer .caps{color:var(--logo);font-weight:600}
 <footer>
   <div class="footer-logo" role="img" aria-label="ET monogram"></div>
   <div class="script">Ella Grace &amp; Thomas</div>
-  <div class="caps" style="margin-top:10px">September 18, 2027 · Whitefish, Montana</div>
+  <div class="caps foot-date" style="margin-top:10px"><span>September 18, 2027</span><span class="sep"> · </span><span>Whitefish, Montana</span></div>
   <div class="trail-ground" aria-hidden="true"></div>
   <div class="rider" id="rider" aria-hidden="true">
     <svg viewBox="0 0 124 94">
